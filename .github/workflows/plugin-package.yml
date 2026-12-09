@@ -1,4 +1,5 @@
 name: 🔌 Plugin | Package and release
+description: This workflow packages the QGIS plugin and optionally uploads it as a GitHub Release asset if a release tag is provided. It is triggered on pushes to the main branch, pull requests that modify plugin files, and can also be triggered manually or by other workflows.
 
 concurrency:
   group: plugin-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}

@@ -1,4 +1,5 @@
 name: 🔌 Plugin | Tests
+description: This workflow runs unit tests on the QGIS plugin. The tests are executed in a Docker container with different configurations based on the matrix strategy. The workflow is triggered on pushes to the main branch, pull requests that modify plugin files, and can also be triggered manually.
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
