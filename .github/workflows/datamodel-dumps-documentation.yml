@@ -1,5 +1,4 @@
 name: 📦 Datamodel | Create dumps
-description: This workflow creates dumps of the datamodel database and generates a SchemaSpy documentation. The dumps and the SchemaSpy output are uploaded as artifacts and can optionally be uploaded as GitHub Release assets if a release tag is provided. The workflow is triggered on pushes to the main branch, pull requests that modify datamodel files, and can also be triggered manually or by other workflows.
 
 concurrency:
   group: dumps-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -13,6 +12,8 @@ on:
     branches:
       - main
     paths:
+      - docker-compose.yml
+      - '.env.example'
       - datamodel/**
       - '.github/workflows/datamodel-dumps-documentation.yml'
   workflow_dispatch:
@@ -28,7 +29,7 @@ on:
 jobs:
   datamodel-dumps:
     name: Create dumps and schemaspy of datamodel
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     env:
       PGSERVICE: pg_temp
       DB_NAME: temp
@@ -48,10 +49,12 @@ jobs:
       - name: Initialize container
         run: |
           docker compose up -d --build
-          until docker compose exec db pg_isready -U postgres; do
-            echo "Waiting for PostgreSQL to be ready..."
-            sleep 3
-          done
+          timeout 120s bash -c '
+            until docker compose exec -T db pg_isready -h 127.0.0.1 -U postgres; do
+              echo "Waiting for PostgreSQL to be ready..."
+              sleep 3
+            done
+          '
           docker compose exec db createdb -U postgres ${DB_NAME}
           # docker compose exec db createdb -U postgres ${DB_NAME}_demo
           docker compose run pum -vvv -p ${PGSERVICE} -d datamodel install -p SRID 2056
